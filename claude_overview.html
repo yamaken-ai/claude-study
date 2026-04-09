@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude 解説資料 — Anthropic</title>
+  <style>
+    /* ── リセット & ベース ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      line-height: 1.75;
+    }
+
+    /* ── カラー変数 ── */
+    :root {
+      --copper: #d97b4a;
+      --copper-light: #f0c49e;
+      --copper-dark: #a5522a;
+      --sand: #f5f4f0;
+      --card-bg: #ffffff;
+      --text-muted: #6b6760;
+      --border: #e4e0d8;
+      --accent: #8b5e3c;
+    }
+
+    /* ── ヒーローセクション ── */
+    .hero {
+      background: linear-gradient(135deg, #2b1d0e 0%, #5c3317 50%, #a5522a 100%);
+      color: #fff;
+      padding: 80px 24px 96px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 360px; height: 360px;
+      border-radius: 50%;
+      background: rgba(217,123,74,0.18);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(217,123,74,0.12);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(217,123,74,0.3);
+      border: 1px solid rgba(217,123,74,0.6);
+      color: #f0c49e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--copper-light); }
+    .hero p {
+      font-size: 1.15rem;
+      color: #e8ddd4;
+      max-width: 600px;
+      margin: 0 auto 12px;
+    }
+    .hero-sub {
+      font-size: 0.85rem !important;
+      color: rgba(232,221,212,0.65) !important;
+    }
+
+    /* ── ナビゲーション ── */
+    nav {
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 12px 24px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      transition: background 0.2s, color 0.2s;
+    }
+    nav a:hover { background: var(--sand); color: var(--copper-dark); }
+
+    /* ── コンテンツラッパー ── */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── セクション共通 ── */
+    section { padding: 64px 0 48px; }
+    section + section { border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      color: #1a1a1a;
+    }
+    .lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    /* ── カード グリッド ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .card:hover {
+      box-shadow: 0 8px 28px rgba(0,0,0,0.09);
+      transform: translateY(-3px);
+    }
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+    }
+    .icon-amber  { background: #fff3e0; }
+    .icon-blue   { background: #e3f2fd; }
+    .icon-green  { background: #e8f5e9; }
+    .icon-purple { background: #f3e5f5; }
+    .icon-rose   { background: #fce4ec; }
+    .icon-teal   { background: #e0f2f1; }
+    .icon-indigo { background: #e8eaf6; }
+    .icon-yellow { background: #fffde7; }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    /* ── モデル比較テーブル ── */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+    th {
+      background: #2b1d0e;
+      color: #fff;
+      padding: 12px 18px;
+      text-align: left;
+      font-weight: 700;
+    }
+    th:first-child { border-radius: 10px 0 0 0; }
+    th:last-child  { border-radius: 0 10px 0 0; }
+    td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #faf9f6; }
+    tr:last-child td { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+    .tag-flagship { background: #fff3e0; color: #a5522a; }
+    .tag-smart    { background: #e8f5e9; color: #2e7d32; }
+    .tag-fast     { background: #e3f2fd; color: #1565c0; }
+
+    /* ── Coworkハイライトボックス ── */
+    .highlight-box {
+      background: linear-gradient(135deg, #fdf3ec, #fae8d6);
+      border: 2px solid var(--copper-light);
+      border-radius: 16px;
+      padding: 36px 32px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .highlight-box::before {
+      content: "★ FOCUS";
+      position: absolute;
+      top: 14px; right: 20px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--copper);
+      opacity: 0.7;
+    }
+    .highlight-box h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--copper-dark);
+    }
+    .highlight-box p { color: #5c3317; font-size: 1rem; }
+
+    /* ── ステップ（番号付き） ── */
+    .steps { display: flex; flex-direction: column; gap: 20px; }
+    .step {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--copper), var(--copper-dark));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-body h4 {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .step-body p { font-size: 0.92rem; color: var(--text-muted); }
+
+    /* ── 2カラム比較 ── */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 32px;
+    }
+    @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
+    .compare-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      background: var(--card-bg);
+    }
+    .compare-box h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .compare-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .compare-box li {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      padding-left: 20px;
+      position: relative;
+    }
+    .compare-box li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--copper);
+      font-weight: 700;
+    }
+
+    /* ── 機能バナー ── */
+    .feature-banner {
+      background: linear-gradient(100deg, #2b1d0e, #6b3a1e);
+      border-radius: 16px;
+      padding: 36px 32px;
+      color: #fff;
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feature-banner h3 { font-size: 1.3rem; font-weight: 800; }
+    .feature-banner p { color: #e8ddd4; font-size: 0.96rem; max-width: 600px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .pill {
+      background: rgba(217,123,74,0.25);
+      border: 1px solid rgba(217,123,74,0.5);
+      color: var(--copper-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+
+    /* ── タイムライン ── */
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .tl-item {
+      display: flex;
+      gap: 0;
+      position: relative;
+    }
+    .tl-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 40px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tl-dot {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 3px solid var(--copper);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      margin-right: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .tl-content {
+      padding: 4px 0 32px;
+    }
+    .tl-date {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--copper);
+      margin-bottom: 4px;
+    }
+    .tl-content h4 { font-size: 0.98rem; font-weight: 700; margin-bottom: 4px; }
+    .tl-content p { font-size: 0.89rem; color: var(--text-muted); }
+
+    /* ── フッター ── */
+    footer {
+      background: #1a1008;
+      color: #a09080;
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 0.84rem;
+    }
+    footer a { color: #d97b4a; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── 比較テーブル（AI vs AI） ── */
+    .vs-table-wrap { overflow-x: auto; }
+    .vs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .vs-table th {
+      padding: 14px 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .vs-table th.col-item {
+      background: #2b1d0e;
+      color: #fff;
+      text-align: left;
+      width: 220px;
+    }
+    .vs-table th.col-claude { background: linear-gradient(135deg,#a5522a,#d97b4a); color:#fff; }
+    .vs-table th.col-gpt    { background: #1a6b38; color:#fff; }
+    .vs-table th.col-gemini { background: #1a4b8b; color:#fff; }
+    .vs-table td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+    .vs-table td.item-label {
+      text-align: left;
+      font-weight: 600;
+      color: #1a1a1a;
+      background: #faf9f6;
+    }
+    .vs-table tr:last-child td { border-bottom: none; }
+    .vs-win  { color: #c45b00; font-weight: 800; font-size: 0.95rem; }
+    .vs-good { color: #2e7d32; }
+    .vs-mid  { color: var(--text-muted); }
+
+    /* ── 強みカード ── */
+    .strength-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 36px;
+    }
+    .strength-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      border-left: 5px solid var(--copper);
+    }
+    .strength-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--copper-dark);
+    }
+    .strength-card p { font-size: 0.91rem; color: var(--text-muted); }
+
+    /* ── Computer Use フロー ── */
+    .cu-section {
+      background: linear-gradient(135deg, #1a1008 0%, #3b1f0a 100%);
+      border-radius: 20px;
+      padding: 48px 36px;
+      color: #fff;
+      margin: 40px 0;
+    }
+    .cu-section h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .cu-section > p {
+      color: #e8ddd4;
+      font-size: 1rem;
+      margin-bottom: 36px;
+      max-width: 640px;
+    }
+    .cu-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .cu-step {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(217,123,74,0.35);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+    }
+    .cu-step-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .cu-step h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--copper-light);
+    }
+    .cu-step p {
+      font-size: 0.82rem;
+      color: rgba(232,221,212,0.75);
+      line-height: 1.5;
+    }
+    .cu-ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .cu-op {
+      background: rgba(217,123,74,0.18);
+      border: 1px solid rgba(217,123,74,0.4);
+      color: var(--copper-light);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cu-scenario {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .cu-scenario h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--copper-light);
+      margin-bottom: 12px;
+    }
+    .cu-scenario-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cu-scenario-list li {
+      font-size: 0.88rem;
+      color: rgba(232,221,212,0.85);
+      padding-left: 20px;
+      position: relative;
+    }
+    .cu-scenario-list li::before {
+      content: "▶";
+      position: absolute;
+      left: 0;
+      color: var(--copper);
+      font-size: 0.7rem;
+      top: 3px;
+    }
+
+    /* ── レスポンシブ ── */
+    @media (max-width: 720px) {
+      .card-grid { grid-template-columns: 1fr; }
+      .cu-flow { grid-template-columns: 1fr 1fr; }
+      .cu-section { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ヒーロー -->
+<header class="hero">
+  <div class="hero-badge">Anthropic — 2026</div>
+  <h1><span>Claude</span> 解説資料</h1>
+  <p>AnthropicのAIアシスタント「Claude」の概要と、<br>デスクトップ自動化機能「Cowork」の詳細解説</p>
+  <p class="hero-sub">最終更新：2026年4月</p>
+</header>
+
+<!-- ナビ -->
+<nav>
+  <ul>
+    <li><a href="#what">Claudeとは</a></li>
+    <li><a href="#models">モデル</a></li>
+    <li><a href="#products">製品ラインナップ</a></li>
+    <li><a href="#vs">他AIとの比較</a></li>
+    <li><a href="#cowork">Cowork 詳細</a></li>
+    <li><a href="#computer-use">PC直接操作</a></li>
+    <li><a href="#cowork-features">Cowork 機能</a></li>
+    <li><a href="#history">リリース履歴</a></li>
+    <li><a href="#pricing">利用方法</a></li>
+  </ul>
+</nav>
+
+<!-- ① Claudeとは -->
+<section id="what">
+  <div class="container">
+    <div class="section-label">About Claude</div>
+    <h2>Claudeとは何か？</h2>
+    <p class="lead">Claude は、Anthropic が開発した AI アシスタントです。安全性・誠実さ・有用性を三本柱として設計されており、テキスト生成・コード作成・分析・長文の理解など幅広いタスクに対応します。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon icon-amber">🛡️</div>
+        <h3>安全性ファースト</h3>
+        <p>Constitutional AI（CAI）手法で訓練。有害な出力を抑制し、誠実な応答を優先する設計です。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-blue">🧠</div>
+        <h3>高度な推論能力</h3>
+        <p>複雑な問題を段階的に分解し、ロジカルな思考プロセスで正確な回答を導き出します。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-green">📄</div>
+        <h3>超長文コンテキスト</h3>
+        <p>最大 100 万トークンのコンテキストウィンドウで、書籍・コードベース全体を一度に処理できます。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-purple">🌐</div>
+        <h3>多様なアクセス手段</h3>
+        <p>Web・モバイル・デスクトップアプリ、API、Claude Code、Cowork など複数の利用経路があります。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② モデルラインナップ -->
+<section id="models">
+  <div class="container">
+    <div class="section-label">Model Lineup</div>
+    <h2>2026年 モデルラインナップ</h2>
+    <p class="lead">Claude は用途に応じた 3 つのモデルを提供。最新世代は第 4.x 世代です。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>モデル</th>
+            <th>API モデル名</th>
+            <th>特徴</th>
+            <th>コンテキスト</th>
+            <th>用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Claude Opus 4.6</strong><br><span class="tag tag-flagship">最上位</span></td>
+            <td><code>claude-opus-4-6</code></td>
+            <td>最高精度・最長出力（128K トークン）</td>
+            <td>1,000,000 トークン</td>
+            <td>複雑な分析・長文生成・研究</td>
+          </tr>
+          <tr>
+            <td><strong>Claude Sonnet 4.6</strong><br><span class="tag tag-smart">バランス</span></td>
+            <td><code>claude-sonnet-4-6</code></td>
+            <td>精度とスピードの最適バランス</td>
+            <td>200,000 トークン</td>
+            <td>日常業務・Cowork・コーディング</td>
+          </tr>
+          <tr>
+            <td><strong>Claude Haiku 4.5</strong><br><span class="tag tag-fast">高速</span></td>
+            <td><code>claude-haiku-4-5-20251001</code></td>
+            <td>最速レスポンス・低コスト</td>
+            <td>200,000 トークン</td>
+            <td>リアルタイム・大量処理</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 製品ラインナップ -->
+<section id="products">
+  <div class="container">
+    <div class="section-label">Products</div>
+    <h2>Claude の製品ラインナップ</h2>
+    <p class="lead">Anthropic は様々な利用シーンに対応した複数の製品を提供しています。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon icon-amber">💬</div>
+        <h3>Claude.ai（Web / モバイル）</h3>
+        <p>ブラウザとスマートフォンで使えるチャットインターフェース。無料プランから Max プランまで対応。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-teal">🖥️</div>
+        <h3>Claude Desktop（デスクトップアプリ）</h3>
+        <p>macOS・Windows 向けのデスクトップアプリ。<strong>Cowork モード</strong>を含む高度な自動化機能を搭載。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-indigo">⌨️</div>
+        <h3>Claude Code（CLI）</h3>
+        <p>ターミナルから直接使えるコーディング専用エージェント。開発者がコードタスクを委任できます。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-rose">🔌</div>
+        <h3>Claude API（開発者向け）</h3>
+        <p>Model Context Protocol（MCP）対応の API。6,000 以上のアプリと連携可能。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-green">🌐</div>
+        <h3>Claude in Chrome</h3>
+        <p>Chrome ブラウザ内で動作するブラウジングエージェント（ベータ）。Web 操作を自動化します。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-yellow">📊</div>
+        <h3>Claude in Excel</h3>
+        <p>Excel を直接操作する表計算エージェント（ベータ）。データ分析・整形を自動化します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ 他AIとの比較 -->
+<section id="vs">
+  <div class="container">
+    <div class="section-label">vs. Other AI</div>
+    <h2>他の生成 AI との違いと強み</h2>
+    <p class="lead">Claude・ChatGPT（GPT-5）・Gemini はそれぞれ異なる設計思想を持っています。用途ごとに最適なモデルを理解することで、Claude の真の強みが見えてきます。</p>
+
+    <!-- 比較表 -->
+    <div class="vs-table-wrap">
+      <table class="vs-table">
+        <thead>
+          <tr>
+            <th class="col-item">評価軸</th>
+            <th class="col-claude">Claude（Anthropic）</th>
+            <th class="col-gpt">ChatGPT（OpenAI）</th>
+            <th class="col-gemini">Gemini（Google）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="item-label">🛡️ 安全性 / ハルシネーション率</td>
+            <td class="vs-win">◎ 最低水準（約3%）</td>
+            <td class="vs-mid">△ 約6%</td>
+            <td class="vs-mid">△ 約6%</td>
+          </tr>
+          <tr>
+            <td class="item-label">✍️ 長文ライティング品質</td>
+            <td class="vs-win">◎ 自然な文体・構成力</td>
+            <td class="vs-good">○ 多用途に対応</td>
+            <td class="vs-mid">△ テクニカル寄り</td>
+          </tr>
+          <tr>
+            <td class="item-label">💻 コーディング（SWE-Bench）</td>
+            <td class="vs-win">◎ ベンチマーク首位</td>
+            <td class="vs-good">○ 全般的に高水準</td>
+            <td class="vs-mid">△ 数学・理数系特化</td>
+          </tr>
+          <tr>
+            <td class="item-label">📄 コンテキスト長</td>
+            <td class="vs-win">◎ 最大 100 万 tokens</td>
+            <td class="vs-mid">△ 128K tokens</td>
+            <td class="vs-good">○ 200 万 tokens</td>
+          </tr>
+          <tr>
+            <td class="item-label">🤖 PC / デスクトップ自動化</td>
+            <td class="vs-win">◎ Cowork + Computer Use</td>
+            <td class="vs-mid">△ 限定的</td>
+            <td class="vs-mid">△ 限定的</td>
+          </tr>
+          <tr>
+            <td class="item-label">🧮 数学・論理推論</td>
+            <td class="vs-good">○ 高精度</td>
+            <td class="vs-good">○ GPT-5 は高水準</td>
+            <td class="vs-win">◎ Deep Think が最高峰</td>
+          </tr>
+          <tr>
+            <td class="item-label">🌐 リアルタイム情報</td>
+            <td class="vs-mid">△ Web 検索連携</td>
+            <td class="vs-good">○ Browse 機能あり</td>
+            <td class="vs-win">◎ Google 検索直結</td>
+          </tr>
+          <tr>
+            <td class="item-label">🔒 プライバシー・企業ガバナンス</td>
+            <td class="vs-win">◎ 安全性研究会社主導</td>
+            <td class="vs-good">○ Enterprise 向け対応</td>
+            <td class="vs-mid">△ Google 連携前提</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Claude の強みカード -->
+    <div class="strength-grid">
+      <div class="strength-card">
+        <h3>🎯 最低水準のハルシネーション</h3>
+        <p>独自の Constitutional AI 手法により、事実と異なる情報を生成する「幻覚」率が競合の約半分。ビジネス文書・法務・医療など正確性が求められる用途で圧倒的に信頼できます。</p>
+      </div>
+      <div class="strength-card">
+        <h3>✍️ 卓越した長文ライティング</h3>
+        <p>自然な文体・適切なトーン維持・段落構成力はトップクラス。マーケティングコピー・報告書・ポリシー文書など「声」が重要なコンテンツで一貫して高評価を獲得しています。</p>
+      </div>
+      <div class="strength-card">
+        <h3>💻 コーディングベンチマーク首位</h3>
+        <p>HumanEval+ と SWE-Bench Verified（実リポジトリのバグ修正テスト）の両方で先頭。単なるコード生成だけでなく、実際の開発現場に近い複雑なデバッグ・リファクタリングに強みがあります。</p>
+      </div>
+      <div class="strength-card">
+        <h3>🏢 PC 自動化の独走</h3>
+        <p>Cowork + Computer Use により、画面操作・ファイル処理・スケジュール実行を組み合わせたデスクトップ自動化は他社に大きく先行。ノンエンジニアでも「デジタル社員」感覚で使えます。</p>
+      </div>
+      <div class="strength-card">
+        <h3>🛡️ 安全性研究会社の設計思想</h3>
+        <p>Anthropic は AI 安全性研究を主軸とする会社。製品設計にも安全性が最優先で組み込まれており、企業・医療・行政など高リスク領域での導入に適しています。</p>
+      </div>
+      <div class="strength-card">
+        <h3>📄 業界最大級コンテキスト</h3>
+        <p>Opus 4.6 は最大 100 万トークン（文庫本 約750冊分）を一度に処理。大規模な法的文書・コードベース全体・長期プロジェクトの全記録を丸ごと読み込んで分析できます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ Coworkとは（詳細） -->
+<section id="cowork">
+  <div class="container">
+    <div class="section-label">★ Focus: Claude Cowork</div>
+    <h2>Claude Cowork とは？</h2>
+
+    <div class="highlight-box">
+      <h3>🏢 ノンエンジニアのための「Claude Code」</h3>
+      <p>Cowork は Claude Code のエージェント基盤を、ターミナルを使わないビジネスパーソン向けに届けるデスクトップ機能です。「やってほしいことを伝えて離席し、戻ってくると完成している」体験を実現します。</p>
+    </div>
+
+    <p class="lead">2026 年 1 月 12 日にリサーチプレビューとして登場。同年 2 月 10 日には Windows にも対応し、macOS と同等の機能が使えるようになりました。</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>タスクを言葉で指示する</h4>
+          <p>「先月の売上データをまとめて PowerPoint にして」など自然な日本語で依頼。詳細なコマンドは不要です。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Claude が自律的に実行する</h4>
+          <p>ファイルを読み込み、アプリを操作し、リサーチを行い、複数ステップのタスクを連続して処理します。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>成果物を受け取る</h4>
+          <p>整形済みドキュメント・整理されたファイル・まとめられたレポートなど、完成した成果物が届きます。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>モバイルからも確認・追加指示</h4>
+          <p>スマートフォンから進捗確認や追加指示が可能。Pro・Max ユーザーはモバイルアクセスに対応。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-box">
+        <h4>📱 通常チャット（Claude.ai）</h4>
+        <ul>
+          <li>質問に答える・テキスト生成</li>
+          <li>単発のやりとりが中心</li>
+          <li>ファイルへの書き込みは限定的</li>
+          <li>スケジュール実行は不可</li>
+          <li>ブラウザ / モバイル中心</li>
+        </ul>
+      </div>
+      <div class="compare-box">
+        <h4>🖥️ Cowork（デスクトップ）</h4>
+        <ul>
+          <li>複数ステップのタスクを自律実行</li>
+          <li>ローカルファイルに直接アクセス・編集</li>
+          <li><strong>PC画面・マウス・キーボードを直接操作</strong></li>
+          <li>スケジュールタスクで完全自動化</li>
+          <li>プロジェクトで文脈を永続管理</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ Computer Use — PC直接操作 -->
+<section id="computer-use">
+  <div class="container">
+    <div class="section-label">★ Key Feature: Computer Use</div>
+    <h2>Cowork の核心 — PC を直接操作して業務を代行</h2>
+    <p class="lead">Computer Use は、Claude があなたの PC の画面をリアルタイムで認識し、マウス・キーボード・アプリを人間と同じように操作して仕事を片付ける革新的な機能です。</p>
+
+    <div class="cu-section">
+      <h3>🖥️ Claude がやること、すべてを代わりにやる</h3>
+      <p>Claude は画面のスクリーンショットを連続的に取得しながら「今何が表示されているか」を判断し、次の操作を決定。人間が手で行う一連の操作をそのまま代行します。</p>
+
+      <!-- フロー -->
+      <div class="cu-flow">
+        <div class="cu-step">
+          <span class="cu-step-icon">👁️</span>
+          <h4>① 画面を認識</h4>
+          <p>スクリーンショットを撮影し、現在の状態（開いているアプリ・表示内容）を把握します</p>
+        </div>
+        <div class="cu-step">
+          <span class="cu-step-icon">🧠</span>
+          <h4>② 次の操作を判断</h4>
+          <p>目的達成に必要な次のアクションを AI が自律的に決定します</p>
+        </div>
+        <div class="cu-step">
+          <span class="cu-step-icon">🖱️</span>
+          <h4>③ マウス・キーを操作</h4>
+          <p>クリック・入力・スクロール・ドラッグなど実際のPC操作を実行します</p>
+        </div>
+        <div class="cu-step">
+          <span class="cu-step-icon">🔁</span>
+          <h4>④ 繰り返し完了まで</h4>
+          <p>①〜③を繰り返し、タスクが完了するまで自律的に作業を続けます</p>
+        </div>
+      </div>
+
+      <!-- 操作できること -->
+      <h4 style="color:var(--copper-light); font-weight:700; margin-bottom:12px;">Claude が直接操作できるもの</h4>
+      <div class="cu-ops">
+        <span class="cu-op">🌐 ブラウザ（Web閲覧・フォーム入力）</span>
+        <span class="cu-op">📁 エクスプローラー（ファイル整理・移動）</span>
+        <span class="cu-op">📊 Excel / スプレッドシート</span>
+        <span class="cu-op">📝 Word / テキストエディタ</span>
+        <span class="cu-op">📧 メールクライアント</span>
+        <span class="cu-op">📅 カレンダーアプリ</span>
+        <span class="cu-op">🖥️ 任意のデスクトップアプリ</span>
+        <span class="cu-op">⌨️ キーボードショートカット</span>
+      </div>
+
+      <!-- 実際のシナリオ -->
+      <div class="cu-scenario">
+        <h4>📋 実際の業務代行シナリオ例</h4>
+        <ul class="cu-scenario-list">
+          <li>「競合他社5社のサイトを順番に開き、価格表をスクリーンショット＋Excel にまとめて」→ Claude が自分でブラウザを開き、スクロール・コピー・貼り付けを繰り返して表を完成させる</li>
+          <li>「社内システムにログインして、今月の経費申請を全件ダウンロードして PDF でまとめて」→ Claude がシステムを操作し、ファイルを収集・整形する</li>
+          <li>「Figma のデザインを開いて各画面のキャプチャを撮り、仕様書 Word に貼り付けて」→ アプリをまたいだ複合操作を一括代行</li>
+          <li>「毎朝9時に売上ダッシュボードを開き、前日分をスクショして Slack に投稿して」→ スケジュール実行と組み合わせた完全自動化</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background:#fff8f3; border:2px solid var(--copper-light); border-radius:14px; padding:24px 28px; margin-top:24px;">
+      <strong style="color:var(--copper-dark);">⚠️ ご利用にあたって</strong>
+      <p style="color:#5c3317; font-size:0.91rem; margin-top:8px;">Computer Use は <strong>Pro / Max プラン</strong>（月額 $20〜）のユーザーが対象です。macOS および Windows（2026年4月〜）に対応。操作の実行前に確認プロセスが入り、ユーザーが内容を承認してから実行される設計です。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ Cowork 機能詳細 -->
+<section id="cowork-features">
+  <div class="container">
+    <div class="section-label">Cowork Features</div>
+    <h2>Cowork の主要機能</h2>
+    <p class="lead">Cowork は知識労働者のワークフローを根本から変える 8 つの柱で構成されています。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon icon-teal">📁</div>
+        <h3>ファイルアクセス</h3>
+        <p>ローカルフォルダへのアクセス許可を付与すると、Claude がファイルを読み込み・作成・整理します。ドラッグ＆ドロップ感覚で委任できます。</p>
+      </div>
+      <div class="card" style="border-left:5px solid var(--copper);">
+        <div class="card-icon icon-purple">🖱️</div>
+        <h3>Computer Use（PC直接操作）★</h3>
+        <p>Claude が画面・マウス・キーボードをリアルタイムで操作。ブラウザ閲覧・アプリ起動・フォーム入力・ファイル整理まで人間と同じ手順で代行します。macOS・Windows 対応。<br><a href="#computer-use" style="color:var(--copper); font-weight:700; font-size:0.88rem;">→ 詳細を見る</a></p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-rose">⏰</div>
+        <h3>スケジュールタスク</h3>
+        <p>「毎朝9時に日報をまとめて送信」のような定期実行が可能。通常チャットでは実現できない自動化の核心機能です。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-amber">📂</div>
+        <h3>プロジェクト管理</h3>
+        <p>関連タスクをプロジェクトにまとめ、ファイル・リンク・指示・記憶を一つの独立したワークスペースで永続管理します。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-blue">🧩</div>
+        <h3>プラグイン ＆ コネクター</h3>
+        <p>Slack・GitHub・Notion・Google Drive など 6,000 以上のサービスと連携。業務特化プラグインで役割に合わせたワークフローを構築できます。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-green">🧠</div>
+        <h3>メモリと文脈の持続</h3>
+        <p>プロジェクト・人物・略語などの情報を記憶し、セッションをまたいで文脈を維持。毎回の説明が不要になります。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-indigo">📱</div>
+        <h3>モバイル連携</h3>
+        <p>スマートフォンから指示を出し、デスクトップで実行、結果を受け取る一貫した体験。Pro・Max ユーザー向け。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-yellow">🔧</div>
+        <h3>スキル（Skills）</h3>
+        <p>Word・Excel・PowerPoint・PDF など、特定のファイル形式に最適化されたベストプラクティスを適用します。</p>
+      </div>
+    </div>
+
+    <div class="feature-banner">
+      <h3>Cowork でできること — 具体例</h3>
+      <p>「先月のメールから重要なアクションアイテムを抽出して Excel にまとめ、毎朝8時に送って」といった複合タスクも一つの指示で実現します。</p>
+      <div class="pill-row">
+        <span class="pill">📊 レポート自動生成</span>
+        <span class="pill">📧 メール要約・返信</span>
+        <span class="pill">🗂️ ファイル整理</span>
+        <span class="pill">📝 議事録作成</span>
+        <span class="pill">🔍 リサーチ＆まとめ</span>
+        <span class="pill">📅 スケジュール管理</span>
+        <span class="pill">🖥️ アプリ操作代行</span>
+        <span class="pill">🔄 定期処理の自動化</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ リリース履歴 -->
+<section id="history">
+  <div class="container">
+    <div class="section-label">Release History</div>
+    <h2>主要リリース履歴</h2>
+    <p class="lead">Claude と Cowork の進化をタイムラインで振り返ります。</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">🚀</div>
+        <div class="tl-content">
+          <div class="tl-date">2026年 4月</div>
+          <h4>Computer Use が Windows に対応</h4>
+          <p>Cowork と Claude Code Desktop の画面操作機能が Windows でも利用可能になりました。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🪟</div>
+        <div class="tl-content">
+          <div class="tl-date">2026年 2月 10日</div>
+          <h4>Cowork が Windows に対応</h4>
+          <p>macOS と同等の Cowork 機能が Windows ユーザーにも解放されました。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🏢</div>
+        <div class="tl-content">
+          <div class="tl-date">2026年 1月 12日</div>
+          <h4>Claude Cowork リサーチプレビュー開始</h4>
+          <p>ノンエンジニア向けデスクトップエージェント「Cowork」がリサーチプレビューとして公開されました。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🧠</div>
+        <div class="tl-content">
+          <div class="tl-date">2025年 〜 2026年</div>
+          <h4>Claude 第 4 世代（Opus / Sonnet / Haiku 4.x）</h4>
+          <p>Opus 4.6 は最大 100 万トークンのコンテキストと 128K トークン出力を実現。Batches API の上限も 300K に引き上げ。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🔌</div>
+        <div class="tl-content">
+          <div class="tl-date">以前</div>
+          <h4>MCP（Model Context Protocol）公開</h4>
+          <p>外部サービスとの連携を標準化するオープンプロトコル。現在 6,000 以上のアプリが対応。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ 利用方法 / プラン -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-label">How to Use</div>
+    <h2>利用方法とプラン</h2>
+    <p class="lead">個人から企業まで、用途に応じた複数のプランが用意されています。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon icon-green">🆓</div>
+        <h3>Free（無料）</h3>
+        <p>claude.ai でブラウザから利用可能。基本的なチャット・ファイル読み込み・Artifacts 機能が含まれます。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-amber">⭐ Pro</div>
+        <h3>Pro（月額 $20〜）</h3>
+        <p>多くの機能にアクセス可能。モバイルアクセス・Projects・Cowork（リサーチプレビュー）が含まれます。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-purple">💎</div>
+        <h3>Max（月額 $100〜$200）</h3>
+        <p>より高い使用量上限と最上位モデルへの優先アクセス。Cowork をフル活用したいパワーユーザー向け。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-blue">🏢</div>
+        <h3>Team / Enterprise</h3>
+        <p>チーム共有プロジェクト・管理者ダッシュボード・SSO・ネットワーク制御など企業向け機能を完備。</p>
+      </div>
+    </div>
+
+    <div class="feature-banner" style="margin-top:40px;">
+      <h3>🔗 まずはここから</h3>
+      <p>Cowork を含む Claude の全機能は <strong>claude.ai</strong> から、API を試したい開発者は <strong>platform.claude.com</strong> から始められます。</p>
+      <div class="pill-row">
+        <span class="pill">claude.ai</span>
+        <span class="pill">claude.com/download</span>
+        <span class="pill">platform.claude.com</span>
+        <span class="pill">docs.claude.com</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- フッター -->
+<footer>
+  <p>本資料は公開情報をもとに作成しました（2026年4月時点）。最新情報は
+    <a href="https://claude.ai" target="_blank">claude.ai</a> /
+    <a href="https://docs.claude.com" target="_blank">docs.claude.com</a> /
+    <a href="https://support.claude.com" target="_blank">support.claude.com</a> をご確認ください。
+  </p>
+  <p style="margin-top:8px; color:#6b5a48;">© Anthropic, PBC. Claude は Anthropic の商標です。</p>
+</footer>
+
+</body>
+</html>
